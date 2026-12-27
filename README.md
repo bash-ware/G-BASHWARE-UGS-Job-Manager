@@ -1,9 +1,10 @@
-# G-BASHWARE Job Manager 1.6.1 for UGS
+# G-BASHWARE Job Manager 1.7.0 for UGS
 
 [Download the latest release](https://github.com/bash-ware/G-BASHWARE-UGS-Job-Manager/releases/latest).
 
 Local incoming-job queue for G-code sent from GcodeMergerSplitter on another computer.
 
+- Open `http://<CNC-PC-IP>:9876/` on a trusted LAN to monitor job progress, estimated time remaining, XYZ positions, feed and spindle speed. See [dashboard setup](docs/INSTALL.md#home-network-dashboard) for optional video from CamerAim 2.4.0 or later.
 - Numbered manual run order with Up/Down arrows, Alt+Up/Down shortcuts and drag reordering.
 - User-supplied warning alarm on confirmed job completion; any keypress or mouse activity dismisses it. Windows dismissal works even outside UGS. Cancelled or disconnected runs stay silent.
 - Clear Next, Running, Paused, Stopped and Finished states; completed history stays below pending work.

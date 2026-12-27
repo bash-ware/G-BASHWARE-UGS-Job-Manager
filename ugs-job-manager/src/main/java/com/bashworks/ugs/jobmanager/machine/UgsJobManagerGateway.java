@@ -27,6 +27,35 @@ public final class UgsJobManagerGateway implements JobManagerGateway, UGSEventLi
 
     private final BackendAPI backend;
     private volatile File streamingFile;
+    private record Report(ControllerStatus status, long time) {}
+    private volatile Report lastReport;
+
+    @Override public java.util.Map<String, String> monitorReadings() {
+        var data = new java.util.LinkedHashMap<String, String>();
+        if (backend.isSendingFile() || backend.isPaused()) {
+            data.put("total", Long.toString(backend.getNumRows()));
+            data.put("completed", Long.toString(backend.getNumCompletedRows()));
+            data.put("elapsed", Long.toString(backend.getSendDuration()));
+            data.put("remaining", Long.toString(backend.getSendRemainingDuration()));
+        }
+        var report = lastReport;
+        if (report == null || System.nanoTime() - report.time() > 4_000_000_000L) return data;
+        var status = report.status();
+        for (String key : List.of("work", "machine")) {
+            var p = key.equals("work") ? status.getWorkCoord() : status.getMachineCoord();
+            if (p == null || p.getUnits() == null) continue;
+            data.put(key + "Unit", p.getUnits().name());
+            data.put(key + "X", Double.toString(p.x));
+            data.put(key + "Y", Double.toString(p.y));
+            data.put(key + "Z", Double.toString(p.z));
+        }
+        if (status.getFeedSpeed() != null && status.getFeedSpeedUnits() != null) {
+            data.put("feed", status.getFeedSpeed().toString());
+            data.put("feedUnit", status.getFeedSpeedUnits().name());
+        }
+        if (status.getSpindleSpeed() != null) data.put("rpm", status.getSpindleSpeed().toString());
+        return data;
+    }
     private final RecoveryTelemetry recovery = new RecoveryTelemetry();
     private final List<JobManagerListener> listeners = new CopyOnWriteArrayList<>();
 
@@ -153,7 +182,10 @@ public final class UgsJobManagerGateway implements JobManagerGateway, UGSEventLi
                 default -> { }
             }
         } else if (event instanceof ControllerStatusEvent status) {
-            if (backend.isConnected()) captureRecoveryStatus(status.getStatus());
+            if (backend.isConnected() && status.getStatus() != null) {
+                lastReport = new Report(status.getStatus(), System.nanoTime());
+                captureRecoveryStatus(status.getStatus());
+            }
         } else if (event instanceof FileStateEvent) {
             FileStateEvent fse = (FileStateEvent) event;
             if (fse.getFileState() == FileState.FILE_LOADED) {
@@ -170,6 +202,7 @@ public final class UgsJobManagerGateway implements JobManagerGateway, UGSEventLi
             boolean idle = isIdle();
             boolean sending = isSendingFile();
 
+            if (!connected) lastReport = null;
             if (!connected || state == ControllerState.ALARM) interruptStream();
             else recovery.report(java.util.Map.of("status", state == null ? "UNKNOWN" : state.name(),
                     "paused", Boolean.toString(backend.isPaused())));

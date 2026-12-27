@@ -128,6 +128,7 @@ public final class LanReceiverService {
     private void startHttpServer() {
         try {
             httpServer = HttpServer.create(new InetSocketAddress(httpPort), 0);
+            httpServer.createContext("/", new DashboardHandler(gateway));
             httpServer.createContext("/api/status", new StatusHandler());
             httpServer.createContext("/api/jobs/upload", new UploadHandler());
             httpServer.setExecutor(Executors.newCachedThreadPool(r -> {
@@ -270,7 +271,7 @@ public final class LanReceiverService {
                 } catch (Exception ignored) {}
 
                 String json = String.format(Locale.US,
-                        "{\"app\":\"G-BASHWARE Job Manager\",\"version\":\"1.6.1\",\"connected\":true," +
+                        "{\"app\":\"G-BASHWARE Job Manager\",\"version\":\"" + com.bashworks.ugs.jobmanager.PluginInfo.VERSION + "\",\"connected\":true," +
                         "\"machineConnected\":%b,\"machineState\":\"%s\",\"isIdle\":%b,\"isSending\":%b," +
                         "\"activeJob\":\"%s\"}",
                         isConn, state != null ? state : "UNKNOWN", isIdle, isSending,
@@ -426,7 +427,7 @@ public final class LanReceiverService {
         return map;
     }
 
-    private static String escapeJson(String str) {
+    static String escapeJson(String str) {
         if (str == null) return "";
         return str.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
     }

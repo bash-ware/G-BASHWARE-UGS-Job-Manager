@@ -9,6 +9,8 @@ public interface JobManagerGateway {
 
     default RecoveryTelemetry recoveryTelemetry() { return null; }
 
+    default java.util.Map<String, String> monitorReadings() { return java.util.Map.of(); }
+
     boolean isConnected();
 
     boolean isIdle();

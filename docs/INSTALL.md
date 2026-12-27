@@ -1,4 +1,4 @@
-# G-BASHWARE Job Manager 1.6.1 — Installation
+# G-BASHWARE Job Manager 1.7.0 — Installation
 
 ## Requirements
 
@@ -35,3 +35,11 @@ If you already use the project's NetBeans update center, check for updates in **
 Leave **Autosave** on to keep the queue, job, and current AutoLeveler map. Choose **Restore** in the startup prompt to reload them. On compatible UGS builds, Job Manager opens AutoLeveler and loads the saved map with compensation off.
 
 **View checkpoint** shows the last reported coordinates, controller state and commands for an unfinished job.
+
+## Home network dashboard
+
+Open Job Manager and visit `http://<CNC-PC-IP>:9876/` from the same trusted network. The dashboard refreshes every second. The activity bar covers the last minute observed by this browser. Blank segments indicate missing samples. Progress and remaining time use UGS row acknowledgements. The controller can still have queued motion.
+
+For video, install CamerAim 2.4.0 or later in the same UGS instance. Start the camera, select a preview rate of at least 5 fps and enable **Share on LAN**. The dashboard requests up to five JPEG frames per second. The web crosshair is a visual aid. Local preview rotation, zoom and freeze do not affect the feed.
+
+The dashboard has no machine controls. The existing Job Manager server also accepts job uploads. Anyone who can reach the port can access its endpoints without a password. Keep the port on the trusted LAN.
